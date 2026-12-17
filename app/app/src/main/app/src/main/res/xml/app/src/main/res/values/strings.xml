@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Auto Ad Watcher</string>
+    <string name="accessibility_description">Detects rewarded ad opportunities and attempts to close completed ads in selected apps when monitoring is enabled. Ads must be started manually.</string>
+</resources>
