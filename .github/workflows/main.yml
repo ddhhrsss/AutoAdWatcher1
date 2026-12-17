@@ -13,8 +13,38 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Correct folder structure
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          files = {
+              "AndroidManifest.xml":
+                  "app/src/main/AndroidManifest.xml",
+              "accessibility_service_config.xml":
+                  "app/src/main/res/xml/accessibility_service_config.xml",
+              "strings.xml":
+                  "app/src/main/res/values/strings.xml",
+              "MainActivity.kt":
+                  "app/src/main/java/com/example/autoadwatcher/MainActivity.kt",
+              "AdWatcherService.kt":
+                  "app/src/main/java/com/example/autoadwatcher/AdWatcherService.kt"
+          }
+
+          for name, destination in files.items():
+              matches = list(Path("app").rglob(name))
+              if len(matches) != 1:
+                  raise RuntimeError(f"Expected one {name}, found {len(matches)}")
+              target = Path(destination)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              if matches[0] != target:
+                  shutil.copy2(matches[0], target)
+              print(f"Ready: {target}")
+          PY
+
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
